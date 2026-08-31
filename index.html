@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>給許瑋珊的特製邀請 💌</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffeef2 0%, #ffd6e0 100%);
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(214, 51, 132, 0.15);
+      text-align: center;
+      max-width: 450px;
+      width: 100%;
+      position: relative;
+    }
+    h2 { color: #d63384; margin-bottom: 0.8rem; font-size: 1.6rem; }
+    p { color: #555; margin-bottom: 1.5rem; line-height: 1.6; font-size: 1rem; }
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      position: relative;
+      min-height: 55px;
+      margin-top: 20px;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: bold;
+    }
+    .btn-yes { background-color: #ff477e; color: white; }
+    .btn-yes:hover { background-color: #ff0044; transform: scale(1.05); }
+    .btn-no { background-color: #adb5bd; color: white; position: absolute; right: 30px; }
+    
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .option-btn {
+      background: #fff0f5;
+      border: 2px solid #ffccd5;
+      color: #d63384;
+      padding: 12px 8px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+    }
+    .option-btn:hover { background: #ff477e; color: white; border-color: #ff477e; }
+    .hidden { display: none; }
+    .highlight { color: #ff477e; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- 步驟 1：週三晚餐邀約 (逃跑按鈕) -->
+  <div id="step1" class="card">
+    <h2>許瑋珊✨</h2>
+    <p><br>吃個晚餐</p>
+    <div class="btn-group">
+      <button class="btn-yes" onclick="nextStep(2)">好呀，沒問題</button>
+      <button id="noBtn" class="btn-no" onmouseover="dodge()" onclick="dodge()">滾</button>
+    </div>
+  </div>
+
+  <!-- 步驟 2：選擇食物類別 -->
+  <div id="step2" class="card hidden">
+    <h2>太棒了！那想吃什麼？ 🍲</h2>
+    <p>選一個妳現在最想吃的類型：</p>
+    <div class="options-grid">
+      <button class="option-btn" onclick="selectFood('韓式料理（烤肉/豆腐鍋/炸雞）')">🇰🇷 韓式料理</button>
+      <button class="option-btn" onclick="selectFood('日式料理（拉麵/壽司/丼飯）')">🇯🇵 日式料理</button>
+      <button class="option-btn" onclick="selectFood('義式料理（義大利麵/披薩）')">🇮🇹 義式料理</button>
+      <button class="option-btn" onclick="selectFood('暖呼呼火鍋')">火鍋</button>
+      <button class="option-btn" onclick="selectFood('美味燒肉')">燒肉</button>
+      <button class="option-btn" onclick="selectFood('在地夜市小吃')"> 夜市小吃</button>
+      <button class="option-btn" onclick="selectFood('輕食甜點咖啡廳')"> 輕食/甜點</button>
+      <button class="option-btn" onclick="selectFood('由你決定，我都想吃！')"> 你決定我都吃</button>
+    </div>
+  </div>
+
+  <!-- 步驟 3：飯後行程考慮 -->
+  <div id="step3" class="card hidden">
+    <h2>吃飽後想做什麼呢？ 🎬</h2>
+    <p>吃完晚餐時間還早的話...？</p>
+    <div class="options-grid">
+      <button class="option-btn" onclick="selectActivity('去散散步聊天')">散步</button>
+      <button class="option-btn" onclick="selectActivity('直接貼心送妳回家')">噁男讓我走</button>
+    </div>
+  </div>
+
+  <!-- 步驟 4：終極考量 -->
+  <div id="step4" class="card hidden">
+    <h2>最後一個重要問題... 😳</h2>
+    <p>週三安排：<br><span id="summaryText" class="highlight"></span></p>
+    <p>考慮一下...<br><strong>交往看看？</strong> </p>
+    <div class="btn-group" style="flex-direction: column; gap: 10px;">
+      <button class="btn-yes" onclick="finish('yes')">好啊，考慮看看！</button>
+      <button class="btn-yes" style="background-color: #ff758f;" onclick="finish('maybe')">太快了==</button>
+    </div>
+  </div>
+
+  <!-- 步驟 5：結束畫面 -->
+  <div id="step5" class="card hidden">
+    <h2 id="finalTitle"></h2>
+    <p id="finalDesc"></p>
+  </div>
+
+  <script>
+    let chosenFood = '';
+    let chosenActivity = '';
+
+    function dodge() {
+      const btn = document.getElementById('noBtn');
+      const x = Math.floor(Math.random() * 220) - 110;
+      const y = Math.floor(Math.random() * 160) - 80;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function nextStep(step) {
+      document.querySelectorAll('.card').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`step${step}`).classList.remove('hidden');
+    }
+
+    function selectFood(food) {
+      chosenFood = food;
+      nextStep(3);
+    }
+
+    function selectActivity(act) {
+      chosenActivity = act;
+      document.getElementById('summaryText').innerText = `${chosenFood} ＋ ${chosenActivity}`;
+      nextStep(4);
+    }
+
+    function finish(choice) {
+      nextStep(5);
+      const title = document.getElementById('finalTitle');
+      const desc = document.getElementById('finalDesc');
+      
+      if (choice === 'yes') {
+        title.innerText = ' 讚讚！';
+        desc.innerHTML = `那我們週三一起吃 <b>${chosenFood}</b>，然後 <b>${chosenActivity}</b>！<br>地點細節我發給妳`;
+      } else if (choice === 'maybe') {
+        title.innerText = '👌 沒問題！';
+        desc.innerHTML = `那我們週三吃<b>${chosenFood}</b> 還有 <b>${chosenActivity}</b>，順其自然`;
+      } else {
+        title.innerText = ':O';
+        desc.innerHTML = `不管怎樣 <b>${chosenFood}</b> 週三見～`;
+      }
+    }
+  </script>
+</body>
+</html>
